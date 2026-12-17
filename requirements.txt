@@ -1,0 +1,9 @@
+torch==2.5.1+cu121
+torchaudio==2.5.1+cu121
+sphn==0.2.1
+whisper-timestamped==1.15.9
+submitit==1.5.4
+auditok==0.5.2
+# Necessaris per carregar models de Whisper afinats en català (Hugging Face)
+transformers>=4.44
+safetensors>=0.4

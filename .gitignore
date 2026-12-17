@@ -1,0 +1,16 @@
+# Entorn virtual
+.venv/
+__pycache__/
+*.pyc
+
+# Àudios i egs generats (no es pugen al repo)
+audios/*
+!audios/.gitkeep
+!audios/exemple.*
+
+egs/*
+!egs/.gitkeep
+
+# Artefactes d'execució
+*.json.err
+*.tmp
