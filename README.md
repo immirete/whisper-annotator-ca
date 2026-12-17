@@ -39,6 +39,7 @@ annotator/
 ├── annotate.py         # Anotador (derivat de moshi-finetune, comentaris en català)
 ├── transcribe.sh       # Llançador: ./transcribe.sh <àudio>
 ├── setup_venv.sh       # Crea/repara el venv individual (.venv) amb requirements.txt
+├── activate.sh         # source ./activate.sh -> comprova el venv i l'activa a la shell actual
 ├── requirements.txt    # Dependències fixades (torch cu121, whisper-timestamped, ...)
 ├── audios/             # Deixa els àudios aquí (els .json surten al costat)
 └── egs/                # Fitxers JSONL {"path": "..."} generats per transcribe.sh
@@ -62,6 +63,12 @@ cd annotator
 `setup_venv.sh` crea `.venv` (Python 3.10) si no existeix, instal·la
 `requirements.txt` i comprova imports + CUDA. Si ja existeix un venv vàlid,
 no toca res. Amb `./setup_venv.sh --shell` obre una shell amb el venv activat.
+
+Per activar el venv a la teva shell actual:
+
+```bash
+source ./activate.sh
+```
 
 ## Ús
 
