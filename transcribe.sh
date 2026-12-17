@@ -36,7 +36,8 @@ AUDIO=""
 if [ -f "$ARG" ]; then
   AUDIO="$(readlink -f "$ARG")"
 else
-  for cand in "$AUDIOS/$ARG" "$AUDIOS/$ARG.wav" "$AUDIOS/$ARG.mp3" "$AUDIOS/$ARG.flac"; do
+  for cand in "$AUDIOS/$ARG" "$AUDIOS/$ARG.wav" "$AUDIOS/$ARG.mp3" "$AUDIOS/$ARG.flac" \
+              "$AUDIOS/exemples/$ARG" "$AUDIOS/exemples/$ARG.wav" "$AUDIOS/exemples/$ARG.mp3" "$AUDIOS/exemples/$ARG.flac"; do
     if [ -f "$cand" ]; then AUDIO="$(readlink -f "$cand")"; break; fi
   done
 fi

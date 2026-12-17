@@ -6,7 +6,9 @@ __pycache__/
 # Àudios i egs generats (no es pugen al repo)
 audios/*
 !audios/.gitkeep
-!audios/exemple.*
+!audios/exemples/
+audios/exemples/*.json
+audios/exemples/*.json.err
 
 egs/*
 !egs/.gitkeep
