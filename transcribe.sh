@@ -11,6 +11,7 @@
 #                    ca-turbo   = duhow/whisper-large-v3-turbo-cat (~0,8 GB, més ràpid; talla en àudios llargs)
 #   WHISPER_LANG=ca  idioma                                                                (per defecte: ca)
 #   VERBOSE=0        silencia el registre d'annotate.py
+#   WHISPER_FP16     auto|1|0  pesos en fp16 (auto: 1 si la GPU té <16 GB de VRAM)
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"

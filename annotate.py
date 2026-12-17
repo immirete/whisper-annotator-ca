@@ -146,6 +146,39 @@ def process_one(
     logger.debug("Fitxer escrit %s", out_file)
 
 
+def cast_model_to_fp16(model):
+    """Passa els pesos del model a fp16 (large-v3: 6,2 GB -> 3,1 GB de VRAM).
+
+    whisper_timestamped carrega el model en fp32 encara que fp16=True (fp16 només
+    s'aplica a la mel), i en una GPU de 8 GB large-v3 no hi cap. Les LayerNorm s'han
+    de quedar en fp32: whisper les executa en fp32 (LayerNorm.forward fa
+    super().forward(x.float())) i fallen amb error de tipus si el pes és half.
+    """
+    import whisper.model as wm
+
+    model = model.half()
+    for mod in model.modules():
+        if isinstance(mod, wm.LayerNorm):
+            mod.float()
+    return model
+
+
+def use_fp16(device: torch.device) -> bool:
+    """Decideix si passar el model a fp16: WHISPER_FP16=1|0|auto (per defecte auto).
+
+    auto: fp16 si la GPU té menys de 16 GB de VRAM (large-v3 en fp32 no hi entra).
+    """
+    setting = os.environ.get("WHISPER_FP16", "auto").strip().lower()
+    if setting in ("1", "true", "yes", "si", "sí"):
+        return True
+    if setting in ("0", "false", "no"):
+        return False
+    if device.type != "cuda":
+        return False
+    total_gb = torch.cuda.get_device_properties(device).total_memory / 1e9
+    return total_gb < 16.0
+
+
 def run(params: "Params", shard: int = 0):
     init_logging(params.verbose)
     # local_rank = dora.distrib.get_distrib_spec().local_rank
@@ -160,6 +193,12 @@ def run(params: "Params", shard: int = 0):
     logger.info("Carregant tots els models.")
     device = torch.device(f"cuda:{local_rank}")
     w_model = whisper.load_model(params.whisper_model, device=device)
+    if use_fp16(device):
+        w_model = cast_model_to_fp16(w_model)
+        logger.info(
+            "Model en fp16 (VRAM %.2f GB).",
+            torch.cuda.memory_allocated(device) / 1e9,
+        )
 
     logger.info("Carregant egs %s.", params.egs)
     paths = load_audio_paths(params.egs)

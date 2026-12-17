@@ -52,7 +52,9 @@ annotator/
 - GPU NVIDIA amb CUDA (l'script fa servir `torch.cuda`; provat amb RTX 3090 24 GB).
 - [`uv`](https://docs.astral.sh/uv/) per gestionar el venv amb Python 3.10.
 - `ffmpeg` al PATH (per llegir MP3/FLAC).
-- VRAM orientativa: `large-v3` ~10 GB en fp32 (per defecte); `medium` ~5 GB.
+- VRAM orientativa: `large-v3` ~3 GB en fp16 (automàtic en GPU de <16 GB, vegeu
+  `WHISPER_FP16`), ~6,2 GB en fp32; `medium` ~3 GB en fp32. Amb 8 GB de VRAM cal
+  fp16 (activació automàtica) si no es vol baixar de model.
 
 ## Instal·lació
 
@@ -170,6 +172,7 @@ Els models d'OpenAI es baixen a `~/.cache/whisper`; els de Hugging Face a
 |---|---|---|
 | `WHISPER_LANG` | `ca` | Idioma forçat a Whisper |
 | `VERBOSE` | `1` | `0` silencia el registre d'annotate.py |
+| `WHISPER_FP16` | `auto` | `1` força pesos en fp16 (meitat de VRAM), `0` fp32; `auto` = fp16 si la GPU té <16 GB |
 
 Exemple: `MODEL=ca WHISPER_LANG=ca ./transcribe.sh audios/entrevista.wav`
 
