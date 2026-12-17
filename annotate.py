@@ -250,10 +250,6 @@ def main():
 
     args = parser.parse_args()
 
-    if args.whisper_model == "large-v3":
-        logger.warning(
-            "Probablement vols fer servir medium de Whisper per a estèreo amb detecció VAD."
-        )
     init_logging(args.verbose)
     kwargs = dict(args.__dict__)
     kwargs.pop("local")

@@ -52,7 +52,7 @@ annotator/
 - GPU NVIDIA amb CUDA (l'script fa servir `torch.cuda`; provat amb RTX 3090 24 GB).
 - [`uv`](https://docs.astral.sh/uv/) per gestionar el venv amb Python 3.10.
 - `ffmpeg` al PATH (per llegir MP3/FLAC).
-- VRAM orientativa: `medium` ~5 GB, `large-v3` ~10 GB en fp32.
+- VRAM orientativa: `large-v3` ~10 GB en fp32 (per defecte); `medium` ~5 GB.
 
 ## Instal·lació
 
@@ -94,8 +94,9 @@ instal·lació funciona sense descarregar cap corpus:
 
 ```bash
 # Després de ./setup_venv.sh, des de l'arrel del repo:
-MODEL=large-v3 ./transcribe.sh spontaneous-speech-ca-63727.mp3
-# (també pots passar el nom amb extensió, el nom sense extensió o la ruta completa)
+./transcribe.sh spontaneous-speech-ca-63727.mp3
+# (també pots passar el nom amb extensió, el nom sense extensió o la ruta completa;
+#  el model per defecte ja és large-v3, el millor provat en català)
 ```
 
 Sortida generada: `audios/exemples/spontaneous-speech-ca-63727.json`.
@@ -124,23 +125,33 @@ Important: amb `ca-turbo` els clips llargs (més de ~12 s) es tallen a mitges
 
 ### Triar model de Whisper
 
-Es controla amb la variable d'entorn `MODEL` (per defecte `medium`):
+El model per defecte és **`large-v3`** (Whisper large-v3 d'OpenAI, ~3 GB),
+perquè és el que millor ha funcionat en català a la validació (WER 0–1 %
+sobre el corpus Common Voice SPS ca 6.0). El pots canviar amb la variable
+d'entorn `MODEL`, puntualment o de forma permanent:
 
 ```bash
-MODEL=large-v3 ./transcribe.sh el_meu_audio.wav     # millor model multilingüe d'OpenAI (~3 GB)
-MODEL=ca ./transcribe.sh el_meu_audio.wav           # afinat en català (Projecte Aina, ~6,2 GB)
-MODEL=ca-turbo ./transcribe.sh el_meu_audio.wav     # afinat en català, ràpid (~0,8 GB)
-MODEL=small ./transcribe.sh el_meu_audio.wav        # proves ràpides
+# Puntual (només per a aquesta comanda)
+./transcribe.sh el_meu_audio.wav                        # large-v3 (per defecte)
+MODEL=small ./transcribe.sh el_meu_audio.wav            # proves ràpides
+MODEL=ca ./transcribe.sh el_meu_audio.wav               # afinat en català (Projecte Aina, ~6,2 GB)
+MODEL=ca-turbo ./transcribe.sh el_meu_audio.wav         # afinat en català, ràpid (~0,8 GB)
+MODEL=large-v3-turbo ./transcribe.sh el_meu_audio.wav   # turbo d'OpenAI (~1,6 GB)
+
+# Permanent per a tota la sessió de shell
+export MODEL=ca
+
+# Permanent en el codi: canvia la línia MODEL="${MODEL:-large-v3}" de transcribe.sh
 ```
 
 | Valor `MODEL` | Model | Mida descàrrega | Notes |
 |---|---|---|---|
+| `large-v3` | Whisper d'OpenAI | ~3 GB | **Per defecte**. Millor provat en català (WER 0–1 %) |
 | `tiny` / `base` / `small` | Whisper d'OpenAI | 75 MB – 1 GB | Només per proves |
-| `medium` | Whisper d'OpenAI | ~1,5 GB | Per defecte |
-| `large-v3` | Whisper d'OpenAI | ~3 GB | Bon català, referència multilingüe |
+| `medium` | Whisper d'OpenAI | ~1,5 GB | Opció intermèdia |
 | `large-v3-turbo` | Whisper d'OpenAI | ~1,6 GB | Ràpid, lleugerament menys precís |
-| `ca` | `projecte-aina/whisper-large-v3-ca-3catparla` | ~6,2 GB | Millor qualitat en català (3CatParla) |
-| `ca-turbo` | `duhow/whisper-large-v3-turbo-cat` | ~0,8 GB | Català + ràpid |
+| `ca` | `projecte-aina/whisper-large-v3-ca-3catparla` | ~6,2 GB | Afinat en català (3CatParla); no provat en la validació |
+| `ca-turbo` | `duhow/whisper-large-v3-turbo-cat` | ~0,8 GB | Català + ràpid; talla la transcripció en àudios de >12 s |
 
 També pots passar directament un identificador de Hugging Face o una ruta a un
 `.pt` d'OpenAI:
@@ -167,9 +178,10 @@ Exemple: `MODEL=ca WHISPER_LANG=ca ./transcribe.sh audios/entrevista.wav`
 - S'ha provat amb català (`WHISPER_LANG=ca`) i models `tiny`, `large-v3` i
   `duhow/whisper-large-v3-turbo-cat` sobre el corpus Common Voice Spontaneous
   Speech ca 6.0 (vegeu la secció de prova ràpida).
-- `large-v3` dona WER 0–1 % en els 3 clips d'exemple; `ca-turbo` talla la
-  transcripció en àudios de més de ~12 s (comportament del model, reproduïble
-  amb whisper_timestamped directament, no de l'script).
+- `large-v3` és el model per defecte i dona WER 0–1 % en els 3 clips
+  d'exemple; `ca-turbo` talla la transcripció en àudios de més de ~12 s
+  (comportament del model, reproduïble amb whisper_timestamped directament,
+  no de l'script).
 - Els models afinats en català de Hugging Face es carreguen via `transformers`;
   `whisper_timestamped` reconstrueix els caps d'alineament i avisa
   `Could not retrieve alignment heads : taking all attention heads from the top layers`

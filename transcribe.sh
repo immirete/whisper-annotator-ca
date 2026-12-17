@@ -5,9 +5,10 @@
 #   ./transcribe.sh /ruta/abs.wav    (ruta arbitrària; el .json s'escriu al costat de l'àudio)
 # Sortida: audios/<nom>.json amb {"alignments": [[paraula, [start, end], "SPEAKER_MAIN"], ...]}
 # Variables d'entorn:
-#   MODEL=medium     tiny|base|small|medium|large-v3|large-v3-turbo|ca|ca-turbo|<repo Hugging Face>  (per defecte: medium)
-#                    "ca"       = projecte-aina/whisper-large-v3-ca-3catparla (millor qualitat, ~6,2 GB)
-#                    "ca-turbo" = duhow/whisper-large-v3-turbo-cat (~0,8 GB, més ràpid)
+#   MODEL=large-v3   tiny|base|small|medium|large-v3|large-v3-turbo|ca|ca-turbo|<repo Hugging Face>  (per defecte: large-v3)
+#                    large-v3   = Whisper large-v3 d'OpenAI (millor provat en català, WER 0–1 %; ~3 GB)
+#                    ca         = projecte-aina/whisper-large-v3-ca-3catparla (afinat en català, ~6,2 GB)
+#                    ca-turbo   = duhow/whisper-large-v3-turbo-cat (~0,8 GB, més ràpid; talla en àudios llargs)
 #   WHISPER_LANG=ca  idioma                                                                (per defecte: ca)
 #   VERBOSE=0        silencia el registre d'annotate.py
 set -euo pipefail
@@ -16,7 +17,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 PY="$DIR/.venv/bin/python"
 EGS_DIR="$DIR/egs"
 AUDIOS="$DIR/audios"
-MODEL="${MODEL:-medium}"
+MODEL="${MODEL:-large-v3}"
 WLANG="${WHISPER_LANG:-ca}"
 VERBOSE="${VERBOSE:-1}"
 
